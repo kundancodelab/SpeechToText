@@ -7,29 +7,19 @@
 
 import SwiftUI
 
-private enum Layout {
-    enum Container {
-        static let background: Color = .black
-        static let fontColor: Color = .white
-        static let spacing: CGFloat = 20.0
-    }
-    enum ScrollContainer {
-        static let height: CGFloat = 200.0
-        static let borderWidth: CGFloat = 1.0
-        static let borderColor: Color = .white
-    }
-    enum RecordButton {
-        static let startRecordingColor: Color = .green.opacity(0.3)
-        static let stopRecordingColor: Color = .red.opacity(0.3)
-        static let cornerRadius: CGFloat = 10.0
-    }
-}
-
 struct SpeechToTextView: View {
     @StateObject private var viewModel = SpeechToTextViewModel(speechToTextService: SpeechToTextService())
     
     var body: some View {
         VStack(spacing: Layout.Container.spacing) {
+            LottieAniView(fileName: "newAIVoice")
+                .frame(width: 150, height: 150)
+            Spacer()
+            if viewModel.isRecording {
+                LottieAniView(fileName: "voice")
+                    .frame(width: 250, height: 120)
+            }
+          
             Text("Speech To Text")
                 .font(.title2)
             
@@ -53,6 +43,7 @@ struct SpeechToTextView: View {
                 viewModel.isRecording ? Layout.RecordButton.stopRecordingColor : Layout.RecordButton.startRecordingColor
             )
             .cornerRadius(Layout.RecordButton.cornerRadius)
+            Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()

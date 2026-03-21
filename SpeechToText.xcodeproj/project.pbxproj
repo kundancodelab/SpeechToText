@@ -18,8 +18,13 @@
 		5E7CEAD22CB8930100707D64 /* SpeechToTextViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7CEAD12CB8930100707D64 /* SpeechToTextViewModel.swift */; };
 		5E7CEAD42CB8955A00707D64 /* SpeechToTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7CEAD32CB8955A00707D64 /* SpeechToTextView.swift */; };
 		CEF989302F6F22A7008224B7 /* GoogleGeminiAPIKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF9892F2F6F22A7008224B7 /* GoogleGeminiAPIKey.swift */; };
-		CEF989322F6F2304008224B7 /* VoiceChatAIView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989312F6F2304008224B7 /* VoiceChatAIView.swift */; };
-		CEF989352F6F23F6008224B7 /* LottieAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989342F6F23F6008224B7 /* LottieAnimationView.swift */; };
+		CEF989352F6F23F6008224B7 /* LottieAniView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989342F6F23F6008224B7 /* LottieAniView.swift */; };
+		CEF989382F6F24DA008224B7 /* aivoicelottie.json in Resources */ = {isa = PBXBuildFile; fileRef = CEF989372F6F24DA008224B7 /* aivoicelottie.json */; };
+		CEF9893D2F6F25CC008224B7 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF9893C2F6F25CC008224B7 /* AppTheme.swift */; };
+		CEF9893F2F6F260B008224B7 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF9893E2F6F260B008224B7 /* Layout.swift */; };
+		CEF989422F6F2699008224B7 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = CEF989412F6F2699008224B7 /* Lottie */; };
+		CEF989472F6F2981008224B7 /* voice.json in Resources */ = {isa = PBXBuildFile; fileRef = CEF989462F6F2981008224B7 /* voice.json */; };
+		CEF989492F6F29E0008224B7 /* newAIVoice.json in Resources */ = {isa = PBXBuildFile; fileRef = CEF989482F6F29E0008224B7 /* newAIVoice.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,8 +41,12 @@
 		5E7CEAD12CB8930100707D64 /* SpeechToTextViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechToTextViewModel.swift; sourceTree = "<group>"; };
 		5E7CEAD32CB8955A00707D64 /* SpeechToTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechToTextView.swift; sourceTree = "<group>"; };
 		CEF9892F2F6F22A7008224B7 /* GoogleGeminiAPIKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleGeminiAPIKey.swift; sourceTree = "<group>"; };
-		CEF989312F6F2304008224B7 /* VoiceChatAIView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceChatAIView.swift; path = SpeechToText/AIConfig/VoiceChatAIView.swift; sourceTree = SOURCE_ROOT; };
-		CEF989342F6F23F6008224B7 /* LottieAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LottieAnimationView.swift; sourceTree = "<group>"; };
+		CEF989342F6F23F6008224B7 /* LottieAniView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LottieAniView.swift; sourceTree = "<group>"; };
+		CEF989372F6F24DA008224B7 /* aivoicelottie.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = aivoicelottie.json; sourceTree = "<group>"; };
+		CEF9893C2F6F25CC008224B7 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		CEF9893E2F6F260B008224B7 /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
+		CEF989462F6F2981008224B7 /* voice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = voice.json; sourceTree = "<group>"; };
+		CEF989482F6F29E0008224B7 /* newAIVoice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = newAIVoice.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +54,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CEF989422F6F2699008224B7 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -70,14 +80,11 @@
 		5E7CEAB32CB885FD00707D64 /* SpeechToText */ = {
 			isa = PBXGroup;
 			children = (
-				CEF989332F6F23E1008224B7 /* Core */,
+				CEF9893A2F6F257A008224B7 /* App */,
+				CEF989332F6F23E1008224B7 /* Utilites */,
 				CEF9892E2F6F2242008224B7 /* AIConfig */,
-				5E7CEAC32CB88DDF00707D64 /* SpeechToTextService */,
-				5E7CEAD52CB89DAA00707D64 /* ViewModel */,
-				5E7CEAD62CB89DBB00707D64 /* View */,
-				5E7CEAB62CB885FD00707D64 /* ContentView.swift */,
-				5E7CEAB42CB885FD00707D64 /* SpeechToTextApp.swift */,
-				5E7CEAB82CB885FE00707D64 /* Assets.xcassets */,
+				CEF989392F6F2539008224B7 /* Features */,
+				CEF989362F6F24C6008224B7 /* Resources */,
 				5E7CEABA2CB885FE00707D64 /* SpeechToText.entitlements */,
 				5E7CEABB2CB885FE00707D64 /* Preview Content */,
 			);
@@ -139,7 +146,6 @@
 			isa = PBXGroup;
 			children = (
 				5E7CEAD32CB8955A00707D64 /* SpeechToTextView.swift */,
-				CEF989312F6F2304008224B7 /* VoiceChatAIView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -152,12 +158,60 @@
 			path = AIConfig;
 			sourceTree = "<group>";
 		};
-		CEF989332F6F23E1008224B7 /* Core */ = {
+		CEF989332F6F23E1008224B7 /* Utilites */ = {
 			isa = PBXGroup;
 			children = (
-				CEF989342F6F23F6008224B7 /* LottieAnimationView.swift */,
+				CEF989342F6F23F6008224B7 /* LottieAniView.swift */,
+				CEF9893C2F6F25CC008224B7 /* AppTheme.swift */,
+				CEF9893E2F6F260B008224B7 /* Layout.swift */,
 			);
-			path = Core;
+			path = Utilites;
+			sourceTree = "<group>";
+		};
+		CEF989362F6F24C6008224B7 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				CEF989452F6F2975008224B7 /* Lotie Jsons */,
+				5E7CEAB82CB885FE00707D64 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CEF989392F6F2539008224B7 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				CEF9893B2F6F259C008224B7 /* AIVoiceChat */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		CEF9893A2F6F257A008224B7 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				5E7CEAB62CB885FD00707D64 /* ContentView.swift */,
+				5E7CEAB42CB885FD00707D64 /* SpeechToTextApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		CEF9893B2F6F259C008224B7 /* AIVoiceChat */ = {
+			isa = PBXGroup;
+			children = (
+				5E7CEAC32CB88DDF00707D64 /* SpeechToTextService */,
+				5E7CEAD62CB89DBB00707D64 /* View */,
+				5E7CEAD52CB89DAA00707D64 /* ViewModel */,
+			);
+			path = AIVoiceChat;
+			sourceTree = "<group>";
+		};
+		CEF989452F6F2975008224B7 /* Lotie Jsons */ = {
+			isa = PBXGroup;
+			children = (
+				CEF989372F6F24DA008224B7 /* aivoicelottie.json */,
+				CEF989462F6F2981008224B7 /* voice.json */,
+				CEF989482F6F29E0008224B7 /* newAIVoice.json */,
+			);
+			path = "Lotie Jsons";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -204,6 +258,9 @@
 				Base,
 			);
 			mainGroup = 5E7CEAA82CB885FD00707D64;
+			packageReferences = (
+				CEF989402F6F2699008224B7 /* XCRemoteSwiftPackageReference "lottie-ios" */,
+			);
 			productRefGroup = 5E7CEAB22CB885FD00707D64 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -218,7 +275,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CEF989472F6F2981008224B7 /* voice.json in Resources */,
+				CEF989492F6F29E0008224B7 /* newAIVoice.json in Resources */,
 				5E7CEABD2CB885FE00707D64 /* Preview Assets.xcassets in Resources */,
+				CEF989382F6F24DA008224B7 /* aivoicelottie.json in Resources */,
 				5E7CEAB92CB885FE00707D64 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -231,16 +291,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				5E7CEAB72CB885FD00707D64 /* ContentView.swift in Sources */,
+				CEF9893D2F6F25CC008224B7 /* AppTheme.swift in Sources */,
 				5E7CEAD22CB8930100707D64 /* SpeechToTextViewModel.swift in Sources */,
 				5E7CEACE2CB891CD00707D64 /* SpeechRecognitionExtensions.swift in Sources */,
 				5E7CEAC82CB88E6C00707D64 /* SpeechToTextServiceProtocol.swift in Sources */,
+				CEF9893F2F6F260B008224B7 /* Layout.swift in Sources */,
 				5E7CEAD42CB8955A00707D64 /* SpeechToTextView.swift in Sources */,
 				CEF989302F6F22A7008224B7 /* GoogleGeminiAPIKey.swift in Sources */,
 				5E7CEAC52CB88E2500707D64 /* SpeechToTextService.swift in Sources */,
 				5E7CEAB52CB885FD00707D64 /* SpeechToTextApp.swift in Sources */,
 				5E7CEACB2CB8917E00707D64 /* RecognizerError.swift in Sources */,
-				CEF989352F6F23F6008224B7 /* LottieAnimationView.swift in Sources */,
-				CEF989322F6F2304008224B7 /* VoiceChatAIView.swift in Sources */,
+				CEF989352F6F23F6008224B7 /* LottieAniView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -465,6 +526,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		CEF989402F6F2699008224B7 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CEF989412F6F2699008224B7 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CEF989402F6F2699008224B7 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = Lottie;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5E7CEAA92CB885FD00707D64 /* Project object */;
 }
