@@ -25,6 +25,10 @@
 		CEF989422F6F2699008224B7 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = CEF989412F6F2699008224B7 /* Lottie */; };
 		CEF989472F6F2981008224B7 /* voice.json in Resources */ = {isa = PBXBuildFile; fileRef = CEF989462F6F2981008224B7 /* voice.json */; };
 		CEF989492F6F29E0008224B7 /* newAIVoice.json in Resources */ = {isa = PBXBuildFile; fileRef = CEF989482F6F29E0008224B7 /* newAIVoice.json */; };
+		CEF9894B2F6F2B61008224B7 /* AIResponseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF9894A2F6F2B61008224B7 /* AIResponseViewModel.swift */; };
+		CEF9894E2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF9894D2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift */; };
+		CEF989512F6F2C33008224B7 /* SpeechToTextResponseDM.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989502F6F2C33008224B7 /* SpeechToTextResponseDM.swift */; };
+		CEF989532F6F3084008224B7 /* ChatMesseges.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989522F6F3084008224B7 /* ChatMesseges.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -47,6 +51,10 @@
 		CEF9893E2F6F260B008224B7 /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
 		CEF989462F6F2981008224B7 /* voice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = voice.json; sourceTree = "<group>"; };
 		CEF989482F6F29E0008224B7 /* newAIVoice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = newAIVoice.json; sourceTree = "<group>"; };
+		CEF9894A2F6F2B61008224B7 /* AIResponseViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIResponseViewModel.swift; sourceTree = "<group>"; };
+		CEF9894D2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechToResponseByGeiminiServicesPr.swift; sourceTree = "<group>"; };
+		CEF989502F6F2C33008224B7 /* SpeechToTextResponseDM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechToTextResponseDM.swift; sourceTree = "<group>"; };
+		CEF989522F6F3084008224B7 /* ChatMesseges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMesseges.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -138,6 +146,7 @@
 			isa = PBXGroup;
 			children = (
 				5E7CEAD12CB8930100707D64 /* SpeechToTextViewModel.swift */,
+				CEF9894A2F6F2B61008224B7 /* AIResponseViewModel.swift */,
 			);
 			path = ViewModel;
 			sourceTree = "<group>";
@@ -197,6 +206,8 @@
 		CEF9893B2F6F259C008224B7 /* AIVoiceChat */ = {
 			isa = PBXGroup;
 			children = (
+				CEF9894F2F6F2C2A008224B7 /* Models */,
+				CEF9894C2F6F2BB6008224B7 /* SpeechToResponseByGeiminiServices */,
 				5E7CEAC32CB88DDF00707D64 /* SpeechToTextService */,
 				5E7CEAD62CB89DBB00707D64 /* View */,
 				5E7CEAD52CB89DAA00707D64 /* ViewModel */,
@@ -212,6 +223,23 @@
 				CEF989482F6F29E0008224B7 /* newAIVoice.json */,
 			);
 			path = "Lotie Jsons";
+			sourceTree = "<group>";
+		};
+		CEF9894C2F6F2BB6008224B7 /* SpeechToResponseByGeiminiServices */ = {
+			isa = PBXGroup;
+			children = (
+				CEF9894D2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift */,
+			);
+			path = SpeechToResponseByGeiminiServices;
+			sourceTree = "<group>";
+		};
+		CEF9894F2F6F2C2A008224B7 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				CEF989502F6F2C33008224B7 /* SpeechToTextResponseDM.swift */,
+				CEF989522F6F3084008224B7 /* ChatMesseges.swift */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -291,11 +319,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				5E7CEAB72CB885FD00707D64 /* ContentView.swift in Sources */,
+				CEF9894E2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift in Sources */,
 				CEF9893D2F6F25CC008224B7 /* AppTheme.swift in Sources */,
 				5E7CEAD22CB8930100707D64 /* SpeechToTextViewModel.swift in Sources */,
+				CEF9894B2F6F2B61008224B7 /* AIResponseViewModel.swift in Sources */,
+				CEF989512F6F2C33008224B7 /* SpeechToTextResponseDM.swift in Sources */,
 				5E7CEACE2CB891CD00707D64 /* SpeechRecognitionExtensions.swift in Sources */,
 				5E7CEAC82CB88E6C00707D64 /* SpeechToTextServiceProtocol.swift in Sources */,
 				CEF9893F2F6F260B008224B7 /* Layout.swift in Sources */,
+				CEF989532F6F3084008224B7 /* ChatMesseges.swift in Sources */,
 				5E7CEAD42CB8955A00707D64 /* SpeechToTextView.swift in Sources */,
 				CEF989302F6F22A7008224B7 /* GoogleGeminiAPIKey.swift in Sources */,
 				5E7CEAC52CB88E2500707D64 /* SpeechToTextService.swift in Sources */,
@@ -428,10 +460,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SpeechToText/SpeechToText.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_ASSET_PATHS = "\"SpeechToText/Preview Content\"";
-				DEVELOPMENT_TEAM = 647P9UY79L;
+				DEVELOPMENT_TEAM = K4K55XNXA6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -452,8 +485,9 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.legin098.SpeechToText;
+				PRODUCT_BUNDLE_IDENTIFIER = com.when.is.my.exam;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -469,10 +503,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SpeechToText/SpeechToText.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_ASSET_PATHS = "\"SpeechToText/Preview Content\"";
-				DEVELOPMENT_TEAM = 647P9UY79L;
+				DEVELOPMENT_TEAM = K4K55XNXA6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -493,8 +528,9 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.legin098.SpeechToText;
+				PRODUCT_BUNDLE_IDENTIFIER = com.when.is.my.exam;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;

@@ -1,65 +1,173 @@
-//
-//  SpeechToTextView.swift
-//  SpeechToText
-//
-//  Created by legin098 on 10/10/24.
-//
-
 import SwiftUI
 
 struct SpeechToTextView: View {
-    @StateObject private var viewModel = SpeechToTextViewModel(speechToTextService: SpeechToTextService())
+    
+    @StateObject private var speechVM = SpeechToTextViewModel(
+        speechToTextService: SpeechToTextService()
+    )
+    
+    @StateObject private var aiVM = AIResponseViewModel()
     
     var body: some View {
-        VStack(spacing: Layout.Container.spacing) {
-            LottieAniView(fileName: "newAIVoice")
-                .frame(width: 150, height: 150)
-            Spacer()
-            if viewModel.isRecording {
-                LottieAniView(fileName: "voice")
-                    .frame(width: 250, height: 120)
+        ZStack {
+            
+            // Background
+            Color.black.ignoresSafeArea()
+            
+            VStack {
+                
+                header
+                
+                chatSection
+                
+                Spacer()
+                
+                recordButton
             }
-          
-            Text("Speech To Text")
+        }
+        .overlay(voiceOverlay)
+    }
+}
+
+// MARK: - HEADER
+extension SpeechToTextView {
+    
+    var header: some View {
+        VStack(spacing: 16) {
+            
+            LottieAniView(fileName: "newAIVoice")
+                .frame(width: 120, height: 120)
+            
+            Text("Voice Assistant")
                 .font(.title2)
+                .foregroundColor(.white)
+        }
+        .padding(.top)
+    }
+}
+
+// MARK: - CHAT SECTION
+extension SpeechToTextView {
+    
+    var chatSection: some View {
+        ScrollViewReader { proxy in
             
             ScrollView {
-                Text(viewModel.transcript)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(height: Layout.ScrollContainer.height)
-            .border(Layout.ScrollContainer.borderColor, width: Layout.ScrollContainer.borderWidth)
-            .padding()
-            
-            Button(action: toggleRecord) {
-                HStack {
-                    Image(systemName: viewModel.isRecording ? "stop.fill" : "mic.fill")
-                    Text(viewModel.isRecording ? "Stop" : "Start")
+                VStack(spacing: 12) {
+                    
+                    ForEach(aiVM.messages) { message in
+                        ChatBubble(message: message)
+                            .id(message.id)
+                    }
+                    
+                    if aiVM.isLoading {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Thinking...")
+                                .foregroundColor(.white.opacity(0.7))
+                            Spacer()
+                        }
+                        .padding(.horizontal)
+                    }
                 }
+                .padding(.top)
             }
-            .padding()
-            .background(
-                viewModel.isRecording ? Layout.RecordButton.stopRecordingColor : Layout.RecordButton.startRecordingColor
-            )
-            .cornerRadius(Layout.RecordButton.cornerRadius)
-            Spacer()
+            .onChange(of: aiVM.messages.count) { _ in
+                scrollToBottom(proxy: proxy)
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
-        .background(Layout.Container.background)
-        .foregroundStyle(Layout.Container.fontColor)
     }
     
-    private func toggleRecord() {
-        if viewModel.isRecording {
-            viewModel.stopRecording()
-        } else {
-            viewModel.startRecording()
+    private func scrollToBottom(proxy: ScrollViewProxy) {
+        guard let last = aiVM.messages.last else { return }
+        withAnimation {
+            proxy.scrollTo(last.id, anchor: .bottom)
         }
     }
 }
 
-#Preview {
-    SpeechToTextView()
+// MARK: - RECORD BUTTON
+extension SpeechToTextView {
+    
+    var recordButton: some View {
+        Button(action: toggleRecord) {
+            ZStack {
+                
+                Circle()
+                    .fill(speechVM.isRecording ? Color.red : Color.blue)
+                    .frame(width: 70, height: 70)
+                
+                Image(systemName: speechVM.isRecording ? "stop.fill" : "mic.fill")
+                    .foregroundColor(.white)
+                    .font(.title)
+            }
+        }
+        .padding(.bottom, 30)
+    }
+    
+    private func toggleRecord() {
+        if speechVM.isRecording {
+            speechVM.stopRecording()
+            
+            let text = speechVM.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+            
+            if !text.isEmpty {
+                aiVM.sendSpeech(text)
+            }
+            
+        } else {
+            speechVM.startRecording()
+        }
+    }
+}
+
+// MARK: - VOICE OVERLAY
+extension SpeechToTextView {
+    
+    var voiceOverlay: some View {
+        VStack {
+            Spacer()
+            
+            if speechVM.isRecording {
+                LottieAniView(fileName: "voice")
+                    .frame(height: 120)
+                    .transition(.opacity)
+                    .padding(.bottom, 120)
+            }
+        }
+    }
+}
+
+// MARK: - CHAT BUBBLE COMPONENT
+struct ChatBubble: View {
+    
+    let message: ChatMessage
+    
+    var body: some View {
+        HStack {
+            
+            if message.isUser {
+                Spacer()
+                
+                Text(message.text)
+                    .padding(12)
+                    .background(Color.blue.opacity(0.85))
+                    .foregroundColor(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .frame(maxWidth: 260, alignment: .trailing)
+                
+            } else {
+                
+                Text(message.text)
+                    .padding(12)
+                    .background(Color.white.opacity(0.1))
+                    .foregroundColor(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .frame(maxWidth: 260, alignment: .leading)
+                
+                Spacer()
+            }
+        }
+        .padding(.horizontal)
+    }
 }
