@@ -10,7 +10,7 @@ import Foundation
 import Speech
 
 class SpeechToTextService: SpeechToTextServiceProtocol {
-    private var accumulatedText: String = ""
+    private(set) var accumulatedText: String = ""
     
     private var audioEngine: AVAudioEngine?
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -56,28 +56,29 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
         AsyncThrowingStream { continuation in
             Task {
                 do {
-                    let (audioEngine, request) = try Self.prepareEngine()
-                    self.audioEngine = audioEngine
-                    self.request = request
+                    try self.setupAudioEngineIfNeeded()
+                    
+                    let newRequest = SFSpeechAudioBufferRecognitionRequest()
+                    newRequest.addsPunctuation = true
+                    newRequest.taskHint = .dictation
+                    newRequest.shouldReportPartialResults = true
+                    self.request = newRequest
                     
                     guard let recognizer = self.recognizer else {
                         throw RecognizerError.recognizerUnavailable
                     }
                     
-                    self.task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-                        guard let self = self else {
-                            return
-                        }
+                    self.task = recognizer.recognitionTask(with: newRequest) { [weak self] result, error in
+                        guard let self = self else { return }
                         
                         if let error = error {
                             continuation.finish(throwing: error)
-                            self.reset()
+                            self.endCurrentRequest()
                             return
                         }
                         
                         if let result = result {
                             let newText = result.bestTranscription.formattedString
-                            
                             continuation.yield(self.accumulatedText + newText)
                             
                             if result.speechRecognitionMetadata != nil {
@@ -86,56 +87,68 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
                             
                             if result.isFinal {
                                 continuation.finish()
-                                self.reset()
+                                self.endCurrentRequest()
                             }
                         }
                     }
                 } catch {
                     continuation.finish(throwing: error)
-                    self.reset()
+                    self.endCurrentRequest()
                 }
             }
         }
     }
     
-    /// Stops the transcription process and releases associated resources.
-    func stopTranscribing() {
-        reset()
-    }
-    
-    /// Resets and releases the resources used by the speech recognition service.
-    func reset() {
+    /// Stops the internal request without stopping the engine
+    private func endCurrentRequest() {
         task?.cancel()
         task = nil
-        audioEngine?.stop()
-        audioEngine = nil
+        request?.endAudio()
         request = nil
         accumulatedText = ""
     }
     
-    /// Prepares the audio engine and speech recognition request.
-    /// - Returns: A tuple containing the configured `AVAudioEngine` and `SFSpeechAudioBufferRecognitionRequest`.
-    private static func prepareEngine() throws -> (AVAudioEngine, SFSpeechAudioBufferRecognitionRequest) {
-        let audioEngine = AVAudioEngine()
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.addsPunctuation = true
-        request.taskHint = .dictation
-        request.shouldReportPartialResults = true
+    /// Completely stops all transcription and releases the audio engine.
+    func stopTranscribing() {
+        reset()
+    }
+    
+    /// Resets and releases all resources, including the audio engine.
+    func reset() {
+        endCurrentRequest()
+        if let engine = audioEngine {
+             engine.inputNode.removeTap(onBus: 0)
+             engine.stop()
+        }
+        audioEngine = nil
+    }
+    
+    /// Clears the accumulated transcript text without stopping the engine
+    func resetTranscript() {
+        endCurrentRequest()
+    }
+    
+    /// Prepares the audio engine only once
+    private func setupAudioEngineIfNeeded() throws {
+        if let engine = audioEngine, engine.isRunning { return }
         
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playAndRecord, mode: .measurement, options: .duckOthers)
-        try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+        let engine = AVAudioEngine()
+        audioEngine = engine
         
-        let inputNode = audioEngine.inputNode
+        let inputNode = engine.inputNode
+        
+        // 🔥 CRITICAL: Explicitly enable Voice Processing (hardware echo cancellation)
+        try? inputNode.setVoiceProcessingEnabled(true)
+        
         let recordingFormat = inputNode.outputFormat(forBus: 0)
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, _ in
-            request.append(buffer)
+        
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
+            guard buffer.frameLength > 0 else { return } // 🔥 Fix AVAudioBuffer crash
+            self?.request?.append(buffer)
         }
         
-        audioEngine.prepare()
-        try audioEngine.start()
-        
-        return (audioEngine, request)
+        engine.prepare()
+        try engine.start()
     }
 }
 

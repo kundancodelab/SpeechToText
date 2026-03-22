@@ -8,7 +8,6 @@ struct SpeechToTextView: View {
     
     @StateObject private var aiVM = AIResponseViewModel()
     @State private var silenceTimer: Timer?
-    @State private var lastProcessedText: String = ""
     var body: some View {
         ZStack {
             
@@ -26,27 +25,12 @@ struct SpeechToTextView: View {
                 recordButton
             }
         }
-        .overlay(voiceOverlay)
+        //.overlay(voiceOverlay)
         .onAppear {
+            speechVM.startRecording() // 🔥 START ONCE
+            
             speechVM.onUserSpeaking = { text in
-                
-                let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                
-                guard cleaned.count > 3 else { return }
-                
-                //  STOP AI immediately
-                aiVM.stopSpeaking()
-                
-                silenceTimer?.invalidate()
-                
-                silenceTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: false) { _ in
-                    
-                    //  prevent same text multiple calls
-                    if cleaned != lastProcessedText {
-                        lastProcessedText = cleaned
-                        aiVM.sendSpeech(cleaned)
-                    }
-                }
+                handleSpeech(text)
             }
         }
     }
@@ -113,45 +97,55 @@ extension SpeechToTextView {
 extension SpeechToTextView {
     
     var recordButton: some View {
-        Button(action: toggleRecord) {
-            ZStack {
-                
-                Circle()
-                    .fill(speechVM.isRecording ? Color.red : Color.blue)
-                    .frame(width: 70, height: 70)
-                
-                Image(systemName: speechVM.isRecording ? "stop.fill" : "mic.fill")
-                    .foregroundColor(.white)
-                    .font(.title)
+        HStack {
+            LottieAniView(fileName: "voice")
+                .frame(height: 120)
+                .transition(.opacity)
+            Spacer()
+            Button(action: toggleRecord) {
+                ZStack {
+                    
+                    Circle()
+                        .fill(speechVM.isRecording ? Color.red : Color.blue)
+                        .frame(width: 70, height: 70)
+                    
+                    Image(systemName: speechVM.isRecording ? "stop.fill" : "mic.fill")
+                        .foregroundColor(.white)
+                        .font(.title)
+                }
             }
         }
+       
         .padding(.bottom, 30)
     }
     
     private func toggleRecord() {
         if speechVM.isRecording {
             speechVM.stopRecording()
-            
-            let text = speechVM.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-            
-            if !text.isEmpty {
-                aiVM.sendSpeech(text)
-            }
-            
-        } else {
-            // 🔥 stop AI voice if user interrupts
             aiVM.stopSpeaking()
-            
+            speechVM.isRecording.toggle()
+        } else {
             speechVM.startRecording()
+            speechVM.isRecording.toggle()
         }
     }
-    
-    func debounceSend(text: String) {
+    private func handleSpeech(_ text: String) {
+        
+        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        guard cleaned.count > 3 else { return }
+        
+        // 🔥 BARGE-IN: stop AI instantly
+        aiVM.stopSpeaking()
         
         silenceTimer?.invalidate()
         
         silenceTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: false) { _ in
-            aiVM.sendSpeech(text)
+            
+            if !cleaned.isEmpty {
+                aiVM.sendSpeech(cleaned)
+                speechVM.clearTranscript()
+            }
         }
     }
 }

@@ -29,9 +29,9 @@ final class SpeechToTextViewModel: ObservableObject {
                 try session.setCategory(
                     .playAndRecord,
                     mode: .voiceChat,
-                    options: [.defaultToSpeaker, .allowBluetooth, .mixWithOthers]
+                    options: [.defaultToSpeaker, .allowBluetooth]
                 )
-                try session.setActive(true)
+                try session.setActive(true, options: .notifyOthersOnDeactivation)
             } catch {
                 print(" Audio session error:", error)
             }
@@ -49,19 +49,21 @@ final class SpeechToTextViewModel: ObservableObject {
         isRecording = true
         
         transcriptionTask = _Concurrency.Task {
-            do {
-                try await speechToTextService.authorize()
-                
-                let stream = speechToTextService.transcribe()
-//                for try await partialResult in stream {
-//                    self.transcript = partialResult
-//                }
-                for try await partialResult in stream {
-                    self.transcript = partialResult
-                    onUserSpeaking?(partialResult)
+            while isRecording {
+                do {
+                    try await speechToTextService.authorize()
+                    
+                    let stream = speechToTextService.transcribe()
+                    for try await partialResult in stream {
+                        if !isRecording { break }
+                        self.transcript = partialResult
+                        onUserSpeaking?(partialResult)
+                    }
+                } catch {
+                    self.errorMessage = error.localizedDescription
+                    // Avoid tight retry loops on continuous failure
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
                 }
-            } catch {
-                self.errorMessage = error.localizedDescription
             }
         }
     }
@@ -77,5 +79,12 @@ final class SpeechToTextViewModel: ObservableObject {
         transcriptionTask?.cancel()
         transcriptionTask = nil
         speechToTextService.stopTranscribing()
+    }
+    
+    /// Clears the current transcript and resets the service's accumulated text.
+    @MainActor
+    func clearTranscript() {
+        transcript = ""
+        speechToTextService.resetTranscript()
     }
 }
