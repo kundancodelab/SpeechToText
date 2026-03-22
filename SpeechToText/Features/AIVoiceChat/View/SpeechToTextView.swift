@@ -8,6 +8,7 @@ struct SpeechToTextView: View {
     
     @StateObject private var aiVM = AIResponseViewModel()
     @State private var silenceTimer: Timer?
+    @State private var lastProcessedText: String = ""
     var body: some View {
         ZStack {
             
@@ -31,11 +32,21 @@ struct SpeechToTextView: View {
                 
                 let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 
-                guard cleaned.count > 2 else { return }
+                guard cleaned.count > 3 else { return }
                 
-                aiVM.stopSpeaking() // 🔥 STOP AI instantly
+                //  STOP AI immediately
+                aiVM.stopSpeaking()
                 
-                debounceSend(text: cleaned)
+                silenceTimer?.invalidate()
+                
+                silenceTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: false) { _ in
+                    
+                    //  prevent same text multiple calls
+                    if cleaned != lastProcessedText {
+                        lastProcessedText = cleaned
+                        aiVM.sendSpeech(cleaned)
+                    }
+                }
             }
         }
     }

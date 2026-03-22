@@ -19,15 +19,26 @@ final class TextToSpeechService: NSObject, TextToSpeechServiceProtocol {
     private let synthesizer = AVSpeechSynthesizer()
     
     func speak(_ text: String) {
-        stop() // stop previous speech
-        
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        utterance.rate = 0.5
-        utterance.pitchMultiplier = 1.0
-        
-        synthesizer.speak(utterance)
-    }
+            
+            let session = AVAudioSession.sharedInstance()
+            
+            do {
+                try session.setCategory(
+                    .playAndRecord,
+                    mode: .voiceChat,
+                    options: [.defaultToSpeaker, .duckOthers]
+                )
+                try session.setActive(true)
+            } catch {
+                print("❌ Audio session error:", error)
+            }
+            
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+            utterance.rate = 0.5
+            
+            synthesizer.speak(utterance)
+        }
     
     func stop() {
         synthesizer.stopSpeaking(at: .immediate)

@@ -12,7 +12,7 @@ class AIResponseViewModel: ObservableObject {
     
     @Published var messages: [ChatMessage] = []
     @Published var isLoading: Bool = false
-  
+    @Published var isProcessing = false
     private let ttsService: TextToSpeechServiceProtocol
     private let service: SpeechToResponseByGeiminiServicesPr
     
@@ -53,11 +53,12 @@ class AIResponseViewModel: ObservableObject {
      */
     
     func sendSpeech(_ speech: String) {
+        guard !isProcessing else { return }
+        isProcessing = true
+        isLoading = true
         
         let userMessage = ChatMessage(text: speech, isUser: true)
         messages.append(userMessage)
-        
-        isLoading = true
         
         service.sendSpeechToText(speech: speech) { [weak self] result in
             guard let self = self else { return }
@@ -88,6 +89,6 @@ class AIResponseViewModel: ObservableObject {
     func stopSpeaking() {
         ttsService.stop()
     }
-    
+   
    
 }
