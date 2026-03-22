@@ -72,7 +72,7 @@ class AIResponseViewModel: ObservableObject {
                     
                     self.isSpeaking = true
                     self.onStartedSpeaking?()
-                    self.ttsService.speak("Something went wrong")
+                    self.ttsService.speak("You've reached your usage limit. I hope I was helpful so far. To continue using voice assistance, please upgrade to premium. It only takes a moment. I’ll be right here when you're back.")
                 }
             }
         }

@@ -24,11 +24,13 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
     private var isMonitoringForBargeIn = false
     
     /// Audio level threshold for barge-in detection (dB)
-    private let bargeInThreshold: Float = -35.0
+    /// -25 dB is high enough to ignore speaker bleed/echo but catch real human voice
+    private let bargeInThreshold: Float = -25.0
     
     /// Debounce: require consecutive loud frames before triggering barge-in
+    /// 6 frames ≈ 140ms of sustained loud audio at 1024 buffer / 44.1kHz
     private var consecutiveLoudFrames: Int = 0
-    private let requiredLoudFrames: Int = 3
+    private let requiredLoudFrames: Int = 6
     
     /// Initializes a new instance of the speech recognition service with the provided locale identifier.
     /// - Parameter localeIdentifier: The locale identifier to use (defaults to the device's current locale).
@@ -114,11 +116,21 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
     }
     
     /// Pauses the recognizer but keeps the audio engine running.
-    /// Enters barge-in monitoring mode (detects loud audio via tap).
+    /// Starts barge-in monitoring after a 1.5s delay (lets echo cancellation calibrate).
     func pauseRecognition() {
         endCurrentRequest()
-        isMonitoringForBargeIn = true
+        isMonitoringForBargeIn = false
         consecutiveLoudFrames = 0
+        
+        // 🔥 DELAY: Wait 1.5s before listening for barge-in.
+        // This prevents the AI's own TTS voice from immediately triggering barge-in.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self = self else { return }
+            // Only start monitoring if we're still paused (no active request)
+            if self.request == nil {
+                self.isMonitoringForBargeIn = true
+            }
+        }
     }
     
     /// Stops barge-in monitoring (called before resuming recognition)
