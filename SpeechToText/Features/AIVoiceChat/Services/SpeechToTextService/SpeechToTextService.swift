@@ -17,6 +17,19 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
     private var task: SFSpeechRecognitionTask?
     private let recognizer: SFSpeechRecognizer?
     
+    /// Fired when loud audio is detected while recognizer is paused (barge-in signal)
+    var onLoudAudioDetected: (() -> Void)?
+    
+    /// Whether we're monitoring for barge-in (recognizer paused, engine running)
+    private var isMonitoringForBargeIn = false
+    
+    /// Audio level threshold for barge-in detection (dB)
+    private let bargeInThreshold: Float = -35.0
+    
+    /// Debounce: require consecutive loud frames before triggering barge-in
+    private var consecutiveLoudFrames: Int = 0
+    private let requiredLoudFrames: Int = 3
+    
     /// Initializes a new instance of the speech recognition service with the provided locale identifier.
     /// - Parameter localeIdentifier: The locale identifier to use (defaults to the device's current locale).
     init(localeIdentifier: String = Locale.current.identifier) {
@@ -63,6 +76,7 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
                     newRequest.taskHint = .dictation
                     newRequest.shouldReportPartialResults = true
                     self.request = newRequest
+                    self.isMonitoringForBargeIn = false
                     
                     guard let recognizer = self.recognizer else {
                         throw RecognizerError.recognizerUnavailable
@@ -99,6 +113,20 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
         }
     }
     
+    /// Pauses the recognizer but keeps the audio engine running.
+    /// Enters barge-in monitoring mode (detects loud audio via tap).
+    func pauseRecognition() {
+        endCurrentRequest()
+        isMonitoringForBargeIn = true
+        consecutiveLoudFrames = 0
+    }
+    
+    /// Stops barge-in monitoring (called before resuming recognition)
+    func stopBargeInMonitoring() {
+        isMonitoringForBargeIn = false
+        consecutiveLoudFrames = 0
+    }
+    
     /// Stops the internal request without stopping the engine
     private func endCurrentRequest() {
         task?.cancel()
@@ -116,6 +144,7 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
     /// Resets and releases all resources, including the audio engine.
     func reset() {
         endCurrentRequest()
+        isMonitoringForBargeIn = false
         if let engine = audioEngine {
              engine.inputNode.removeTap(onBus: 0)
              engine.stop()
@@ -138,18 +167,56 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
         let inputNode = engine.inputNode
         // NOTE: Do NOT use setVoiceProcessingEnabled(true) here.
         // It activates a VPIO audio unit that conflicts with AVSpeechSynthesizer,
-        // causing thousands of "render err: -1" errors. The .voiceChat audio session
-        // mode already provides session-level echo cancellation.
+        // causing thousands of "render err: -1" errors.
         
         let recordingFormat = inputNode.outputFormat(forBus: 0)
         
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
-            guard buffer.frameLength > 0 else { return } // 🔥 Fix AVAudioBuffer crash
-            self?.request?.append(buffer)
+            guard let self = self else { return }
+            guard buffer.frameLength > 0 else { return }
+            
+            // If we have an active recognition request, feed it audio
+            if self.request != nil {
+                self.request?.append(buffer)
+            }
+            
+            // If monitoring for barge-in (recognizer paused), check audio levels
+            if self.isMonitoringForBargeIn {
+                let db = self.calculateAudioLevel(buffer: buffer)
+                
+                if db > self.bargeInThreshold {
+                    self.consecutiveLoudFrames += 1
+                    
+                    if self.consecutiveLoudFrames >= self.requiredLoudFrames {
+                        self.isMonitoringForBargeIn = false
+                        self.consecutiveLoudFrames = 0
+                        DispatchQueue.main.async {
+                            self.onLoudAudioDetected?()
+                        }
+                    }
+                } else {
+                    self.consecutiveLoudFrames = 0
+                }
+            }
         }
         
         engine.prepare()
         try engine.start()
     }
+    
+    /// Calculate RMS audio level in dB from a buffer
+    private func calculateAudioLevel(buffer: AVAudioPCMBuffer) -> Float {
+        guard let channelData = buffer.floatChannelData?[0] else { return -160 }
+        let frameLength = Int(buffer.frameLength)
+        
+        var sum: Float = 0
+        for i in 0..<frameLength {
+            sum += channelData[i] * channelData[i]
+        }
+        
+        let rms = sqrtf(sum / Float(frameLength))
+        return 20 * log10f(max(rms, 1e-6))
+    }
 }
+
 

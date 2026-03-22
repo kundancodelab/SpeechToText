@@ -18,7 +18,10 @@ class AIResponseViewModel: ObservableObject {
     private var ttsService: TextToSpeechServiceProtocol
     private let service: SpeechToResponseByGeiminiServicesPr
     
-    /// Called when AI finishes speaking (TTS done or cancelled)
+    /// Called when AI starts speaking (pause mic recognition)
+    var onStartedSpeaking: (() -> Void)?
+    
+    /// Called when AI finishes speaking (resume mic recognition)
     var onSpeechFinished: (() -> Void)?
     
     init(
@@ -58,8 +61,9 @@ class AIResponseViewModel: ObservableObject {
                     let aiMessage = ChatMessage(text: text, isUser: false)
                     self.messages.append(aiMessage)
                     
-                    // 🔥 SPEAK RESPONSE
+                    // 🔥 SPEAK RESPONSE — notify view to pause recognition first
                     self.isSpeaking = true
+                    self.onStartedSpeaking?()
                     self.ttsService.speak(text)
                     
                 case .failure(let error):
@@ -67,6 +71,7 @@ class AIResponseViewModel: ObservableObject {
                     self.messages.append(ChatMessage(text: errorText, isUser: false))
                     
                     self.isSpeaking = true
+                    self.onStartedSpeaking?()
                     self.ttsService.speak("Something went wrong")
                 }
             }

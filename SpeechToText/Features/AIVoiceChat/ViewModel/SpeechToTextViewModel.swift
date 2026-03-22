@@ -12,15 +12,24 @@ import AVFoundation
 final class SpeechToTextViewModel: ObservableObject {
     @Published var transcript: String = ""
     @Published var isRecording = false
+    @Published var isPaused = false
     @Published var errorMessage: String?
     var onUserSpeaking: ((String) -> Void)?
-    private let speechToTextService: SpeechToTextService
     
+    /// Fired when loud audio is detected while recognition is paused (barge-in signal)
+    var onBargeInDetected: (() -> Void)?
+    
+    private let speechToTextService: SpeechToTextService
     private var transcriptionTask: Task<Void, Never>?
     
     init(speechToTextService: SpeechToTextService) {
         self.speechToTextService = speechToTextService
         configureAudioSession()
+        
+        // Wire up barge-in detection from audio service
+        speechToTextService.onLoudAudioDetected = { [weak self] in
+            self?.onBargeInDetected?()
+        }
     }
     
     private func configureAudioSession() {
@@ -29,7 +38,7 @@ final class SpeechToTextViewModel: ObservableObject {
                 try session.setCategory(
                     .playAndRecord,
                     mode: .voiceChat,
-                    options: [.defaultToSpeaker, .allowBluetooth]
+                    options: [.defaultToSpeaker, .allowBluetooth, .duckOthers, .interruptSpokenAudioAndMixWithOthers]
                 )
                 try session.setActive(true, options: .notifyOthersOnDeactivation)
             } catch {
@@ -38,44 +47,60 @@ final class SpeechToTextViewModel: ObservableObject {
         }
     
     /// Starts the recording and transcription process.
-    /// - Calls the service to authorize the use of voice recognition and begins transcription.
-    /// - Updates the `transcript` variable with partial results as they are recognized.
     @MainActor
     func startRecording() {
-        guard !isRecording else {
-            return
-        }
+        guard !isRecording else { return }
         
         isRecording = true
+        isPaused = false
         
         transcriptionTask = _Concurrency.Task {
             while isRecording {
+                // ⏸️ If paused (AI speaking), wait until resumed
+                if isPaused {
+                    try? await Task.sleep(nanoseconds: 200_000_000) // 200ms
+                    continue
+                }
+                
                 do {
                     try await speechToTextService.authorize()
                     
                     let stream = speechToTextService.transcribe()
                     for try await partialResult in stream {
-                        if !isRecording { break }
+                        if !isRecording || isPaused { break }
                         self.transcript = partialResult
                         onUserSpeaking?(partialResult)
                     }
                 } catch {
                     self.errorMessage = error.localizedDescription
-                    // Avoid tight retry loops on continuous failure
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                 }
             }
         }
     }
     
+    /// Pauses speech recognition (stops transcribing but keeps mic active for barge-in)
+    @MainActor
+    func pauseRecognition() {
+        isPaused = true
+        speechToTextService.pauseRecognition()
+    }
+    
+    /// Resumes speech recognition after AI finishes speaking or barge-in
+    @MainActor
+    func resumeRecognition() {
+        transcript = ""
+        speechToTextService.stopBargeInMonitoring()
+        isPaused = false
+        // The recording loop will automatically call transcribe() on next iteration
+    }
+    
     /// Stops the recording and transcription process.
-    /// - Ends the background task and resets the recording state.
     @MainActor
     func stopRecording() {
-        guard isRecording else {
-            return
-        }
+        guard isRecording else { return }
         isRecording = false
+        isPaused = false
         transcriptionTask?.cancel()
         transcriptionTask = nil
         speechToTextService.stopTranscribing()

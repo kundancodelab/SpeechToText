@@ -27,15 +27,26 @@ struct SpeechToTextView: View {
             }
         }
         .onAppear {
-            speechVM.startRecording() // 🔥 START ONCE — mic stays on forever
+            speechVM.startRecording() // 🔥 START ONCE — mic runs forever
             
             speechVM.onUserSpeaking = { text in
                 handleSpeech(text)
             }
             
-            // When AI finishes speaking, clear transcript for next utterance
+            // ⏸️ When AI starts speaking → pause recognizer (prevents AI voice transcription)
+            aiVM.onStartedSpeaking = {
+                speechVM.pauseRecognition()
+            }
+            
+            // ▶️ When AI finishes speaking → resume recognizer
             aiVM.onSpeechFinished = {
-                speechVM.clearTranscript()
+                speechVM.resumeRecognition()
+            }
+            
+            // ⚡ BARGE-IN: loud audio detected while AI is speaking → user is talking
+            speechVM.onBargeInDetected = {
+                aiVM.stopSpeaking()         // Stop AI voice immediately
+                speechVM.resumeRecognition() // Resume transcribing user's speech
             }
         }
     }
@@ -138,12 +149,6 @@ extension SpeechToTextView {
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard cleaned.count > 3 else { return }
         
-        // ⚡ BARGE-IN: If AI is speaking and user starts talking, STOP AI instantly!
-        if aiVM.isSpeaking {
-            aiVM.stopSpeaking()
-            // isSpeaking resets via delegate callback
-        }
-        
         // Reset silence timer on every new speech input
         silenceTimer?.invalidate()
         
@@ -152,7 +157,6 @@ extension SpeechToTextView {
             if !cleaned.isEmpty {
                 aiVM.sendSpeech(cleaned)
                 speechVM.clearTranscript()
-                // 🔥 Mic STAYS ON — never stopped, ready for next barge-in
             }
         }
     }
