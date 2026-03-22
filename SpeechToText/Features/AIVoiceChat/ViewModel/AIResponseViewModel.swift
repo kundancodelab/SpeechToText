@@ -6,15 +6,20 @@
 //
 
 import Foundation
-import  Combine
+import Combine
 
 class AIResponseViewModel: ObservableObject {
     
     @Published var messages: [ChatMessage] = []
     @Published var isLoading: Bool = false
     @Published var isProcessing = false
-    private let ttsService: TextToSpeechServiceProtocol
+    @Published var isSpeaking = false
+    
+    private var ttsService: TextToSpeechServiceProtocol
     private let service: SpeechToResponseByGeiminiServicesPr
+    
+    /// Called when AI finishes speaking (TTS done or cancelled)
+    var onSpeechFinished: (() -> Void)?
     
     init(
         service: SpeechToResponseByGeiminiServicesPr = SpeechToResponseByGeiminiServicesPrImp(),
@@ -22,35 +27,15 @@ class AIResponseViewModel: ObservableObject {
     ) {
         self.service = service
         self.ttsService = ttsService
+        
+        // Wire up TTS completion callback
+        self.ttsService.onFinishedSpeaking = { [weak self] in
+            guard let self = self else { return }
+            self.isSpeaking = false
+            self.isProcessing = false
+            self.onSpeechFinished?()
+        }
     }
-    /*
-     func sendSpeech(_ speech: String) {
-     let userMessage = ChatMessage(text: speech, isUser: true)
-     messages.append(userMessage)
-     
-     isLoading = true
-     
-     service.sendSpeechToText(speech: speech) { [weak self] result in
-     guard let self = self else { return }
-     
-     DispatchQueue.main.async {
-     self.isLoading = false
-     
-     switch result {
-     case .success(let response):
-     let text = response.candidates.first?.content.parts.first?.text ?? "No response"
-     
-     let aiMessage = ChatMessage(text: text, isUser: false)
-     self.messages.append(aiMessage)
-     
-     case .failure(let error):
-     let errorMessage = ChatMessage(text: error.localizedDescription, isUser: false)
-     self.messages.append(errorMessage)
-     }
-     }
-     }
-     }
-     */
     
     func sendSpeech(_ speech: String) {
         guard !isProcessing else { return }
@@ -74,12 +59,14 @@ class AIResponseViewModel: ObservableObject {
                     self.messages.append(aiMessage)
                     
                     // 🔥 SPEAK RESPONSE
+                    self.isSpeaking = true
                     self.ttsService.speak(text)
                     
                 case .failure(let error):
                     let errorText = error.localizedDescription
                     self.messages.append(ChatMessage(text: errorText, isUser: false))
                     
+                    self.isSpeaking = true
                     self.ttsService.speak("Something went wrong")
                 }
             }
@@ -88,7 +75,6 @@ class AIResponseViewModel: ObservableObject {
 
     func stopSpeaking() {
         ttsService.stop()
+        // Delegate callback will fire and reset isSpeaking/isProcessing
     }
-   
-   
 }

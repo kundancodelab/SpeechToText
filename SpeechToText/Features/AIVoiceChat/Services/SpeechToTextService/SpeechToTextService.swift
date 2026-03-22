@@ -136,9 +136,10 @@ class SpeechToTextService: SpeechToTextServiceProtocol {
         audioEngine = engine
         
         let inputNode = engine.inputNode
-        
-        // 🔥 CRITICAL: Explicitly enable Voice Processing (hardware echo cancellation)
-        try? inputNode.setVoiceProcessingEnabled(true)
+        // NOTE: Do NOT use setVoiceProcessingEnabled(true) here.
+        // It activates a VPIO audio unit that conflicts with AVSpeechSynthesizer,
+        // causing thousands of "render err: -1" errors. The .voiceChat audio session
+        // mode already provides session-level echo cancellation.
         
         let recordingFormat = inputNode.outputFormat(forBus: 0)
         

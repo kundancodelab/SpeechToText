@@ -8,6 +8,7 @@ struct SpeechToTextView: View {
     
     @StateObject private var aiVM = AIResponseViewModel()
     @State private var silenceTimer: Timer?
+    
     var body: some View {
         ZStack {
             
@@ -25,12 +26,16 @@ struct SpeechToTextView: View {
                 recordButton
             }
         }
-        //.overlay(voiceOverlay)
         .onAppear {
-            speechVM.startRecording() // 🔥 START ONCE
+            speechVM.startRecording() // 🔥 START ONCE — mic stays on forever
             
             speechVM.onUserSpeaking = { text in
                 handleSpeech(text)
+            }
+            
+            // When AI finishes speaking, clear transcript for next utterance
+            aiVM.onSpeechFinished = {
+                speechVM.clearTranscript()
             }
         }
     }
@@ -123,28 +128,31 @@ extension SpeechToTextView {
         if speechVM.isRecording {
             speechVM.stopRecording()
             aiVM.stopSpeaking()
-            speechVM.isRecording.toggle()
         } else {
             speechVM.startRecording()
-            speechVM.isRecording.toggle()
         }
     }
+    
     private func handleSpeech(_ text: String) {
         
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        
         guard cleaned.count > 3 else { return }
         
-        // 🔥 BARGE-IN: stop AI instantly
-        aiVM.stopSpeaking()
+        // ⚡ BARGE-IN: If AI is speaking and user starts talking, STOP AI instantly!
+        if aiVM.isSpeaking {
+            aiVM.stopSpeaking()
+            // isSpeaking resets via delegate callback
+        }
         
+        // Reset silence timer on every new speech input
         silenceTimer?.invalidate()
         
+        // After 1.2s of silence → user is done speaking → send to AI
         silenceTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: false) { _ in
-            
             if !cleaned.isEmpty {
                 aiVM.sendSpeech(cleaned)
                 speechVM.clearTranscript()
+                // 🔥 Mic STAYS ON — never stopped, ready for next barge-in
             }
         }
     }
