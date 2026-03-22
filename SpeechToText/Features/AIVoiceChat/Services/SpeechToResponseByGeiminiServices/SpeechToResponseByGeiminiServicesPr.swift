@@ -19,7 +19,7 @@ class SpeechToResponseByGeiminiServicesPrImp: SpeechToResponseByGeiminiServicesP
         completion: @escaping (Result<SpeechToTextResponseDM, Error>) -> Void
     ) {
         
-        let urlString = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=\(apiKey)"
+        let urlString = "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=\(apiKey)"
         
         guard let url = URL(string: urlString) else { return }
         
@@ -53,6 +53,7 @@ class SpeechToResponseByGeiminiServicesPrImp: SpeechToResponseByGeiminiServicesP
             }
             
             do {
+                print("Raw Response: \(String(data: data, encoding: .utf8) ?? "nil")")
                 let decoded = try JSONDecoder().decode(SpeechToTextResponseDM.self, from: data)
                 DispatchQueue.main.async {
                     completion(.success(decoded))

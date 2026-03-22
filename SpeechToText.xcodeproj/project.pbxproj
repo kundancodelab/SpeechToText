@@ -29,6 +29,7 @@
 		CEF9894E2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF9894D2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift */; };
 		CEF989512F6F2C33008224B7 /* SpeechToTextResponseDM.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989502F6F2C33008224B7 /* SpeechToTextResponseDM.swift */; };
 		CEF989532F6F3084008224B7 /* ChatMesseges.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989522F6F3084008224B7 /* ChatMesseges.swift */; };
+		CEF989572F6F9F11008224B7 /* TextToSpeechServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF989562F6F9F10008224B7 /* TextToSpeechServiceProtocol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +56,7 @@
 		CEF9894D2F6F2BDA008224B7 /* SpeechToResponseByGeiminiServicesPr.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechToResponseByGeiminiServicesPr.swift; sourceTree = "<group>"; };
 		CEF989502F6F2C33008224B7 /* SpeechToTextResponseDM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechToTextResponseDM.swift; sourceTree = "<group>"; };
 		CEF989522F6F3084008224B7 /* ChatMesseges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMesseges.swift; sourceTree = "<group>"; };
+		CEF989562F6F9F10008224B7 /* TextToSpeechServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextToSpeechServiceProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -206,9 +208,8 @@
 		CEF9893B2F6F259C008224B7 /* AIVoiceChat */ = {
 			isa = PBXGroup;
 			children = (
+				CEF989542F6F9EE1008224B7 /* Services */,
 				CEF9894F2F6F2C2A008224B7 /* Models */,
-				CEF9894C2F6F2BB6008224B7 /* SpeechToResponseByGeiminiServices */,
-				5E7CEAC32CB88DDF00707D64 /* SpeechToTextService */,
 				5E7CEAD62CB89DBB00707D64 /* View */,
 				5E7CEAD52CB89DAA00707D64 /* ViewModel */,
 			);
@@ -240,6 +241,24 @@
 				CEF989522F6F3084008224B7 /* ChatMesseges.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		CEF989542F6F9EE1008224B7 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				CEF989552F6F9EF1008224B7 /* TextToSpeechServices */,
+				CEF9894C2F6F2BB6008224B7 /* SpeechToResponseByGeiminiServices */,
+				5E7CEAC32CB88DDF00707D64 /* SpeechToTextService */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		CEF989552F6F9EF1008224B7 /* TextToSpeechServices */ = {
+			isa = PBXGroup;
+			children = (
+				CEF989562F6F9F10008224B7 /* TextToSpeechServiceProtocol.swift */,
+			);
+			path = TextToSpeechServices;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -327,6 +346,7 @@
 				5E7CEACE2CB891CD00707D64 /* SpeechRecognitionExtensions.swift in Sources */,
 				5E7CEAC82CB88E6C00707D64 /* SpeechToTextServiceProtocol.swift in Sources */,
 				CEF9893F2F6F260B008224B7 /* Layout.swift in Sources */,
+				CEF989572F6F9F11008224B7 /* TextToSpeechServiceProtocol.swift in Sources */,
 				CEF989532F6F3084008224B7 /* ChatMesseges.swift in Sources */,
 				5E7CEAD42CB8955A00707D64 /* SpeechToTextView.swift in Sources */,
 				CEF989302F6F22A7008224B7 /* GoogleGeminiAPIKey.swift in Sources */,

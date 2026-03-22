@@ -7,7 +7,7 @@ struct SpeechToTextView: View {
     )
     
     @StateObject private var aiVM = AIResponseViewModel()
-    
+    @State private var silenceTimer: Timer?
     var body: some View {
         ZStack {
             
@@ -26,6 +26,18 @@ struct SpeechToTextView: View {
             }
         }
         .overlay(voiceOverlay)
+        .onAppear {
+            speechVM.onUserSpeaking = { text in
+                
+                let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                
+                guard cleaned.count > 2 else { return }
+                
+                aiVM.stopSpeaking() // 🔥 STOP AI instantly
+                
+                debounceSend(text: cleaned)
+            }
+        }
     }
 }
 
@@ -116,7 +128,19 @@ extension SpeechToTextView {
             }
             
         } else {
+            // 🔥 stop AI voice if user interrupts
+            aiVM.stopSpeaking()
+            
             speechVM.startRecording()
+        }
+    }
+    
+    func debounceSend(text: String) {
+        
+        silenceTimer?.invalidate()
+        
+        silenceTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: false) { _ in
+            aiVM.sendSpeech(text)
         }
     }
 }
